@@ -14,7 +14,11 @@ import {
 } from "docx";
 import PptxGenJS from "pptxgenjs";
 
-const MODEL_NAME = "gemini-3.5-flash-lite";
+const MODELS = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-3.5-flash-lite",
+];
 
 function getAI() {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -35,28 +39,47 @@ function cleanJson(rawText) {
   return JSON.parse(text);
 }
 
-async function generateJsonWithRetry(prompt, retries = 2) {
+function isRetryableError(err) {
+  const msg = String(err?.message || err || "");
+  return (
+    msg.includes("503") ||
+    msg.includes("UNAVAILABLE") ||
+    msg.includes("429") ||
+    msg.includes("RESOURCE_EXHAUSTED") ||
+    msg.includes("high demand")
+  );
+}
+
+async function generateJsonWithRetry(prompt, retriesPerModel = 2) {
   const ai = getAI();
   let lastError;
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json",
-          temperature: 0.7,
-        },
-      });
-      return cleanJson(response.text);
-    } catch (err) {
-      lastError = err;
-      if (attempt < retries) {
-        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+
+  for (const modelName of MODELS) {
+    for (let attempt = 0; attempt <= retriesPerModel; attempt++) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents: prompt,
+          config: {
+            responseMimeType: "application/json",
+            temperature: 0.7,
+          },
+        });
+        return cleanJson(response.text);
+      } catch (err) {
+        lastError = err;
+        if (!isRetryableError(err) || attempt === retriesPerModel) {
+          break;
+        }
+        const waitMs = 2000 * (attempt + 1) + Math.floor(Math.random() * 800);
+        await new Promise((r) => setTimeout(r, waitMs));
       }
     }
   }
-  throw lastError;
+
+  throw new Error(
+    "Hozir AI serverlarida vaqtinchalik yuklama juda yuqori. 1 daqiqadan so‘ng qayta urinib ko‘ring."
+  );
 }
 
 const LANG_NAMES = {
