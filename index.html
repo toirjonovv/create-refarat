@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ilhom Studiya — Akademik Hujjat va Taqdimotlar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen overflow-x-hidden selection:bg-pink-500/30 selection:text-pink-200">
+  <!-- Fon animatsiyalari -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="orb-1 absolute -top-24 -left-24 w-96 h-96 rounded-full bg-fuchsia-600/25 blur-3xl"></div>
+    <div class="orb-2 absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-indigo-600/25 blur-3xl"></div>
+    <div class="orb-3 absolute -bottom-32 left-1/3 w-[30rem] h-[30rem] rounded-full bg-cyan-500/20 blur-3xl"></div>
+    <canvas id="particleCanvas" class="w-full h-full opacity-75"></canvas>
+  </div>
+
+  <!-- Yuqori qism -->
+  <header class="sticky top-0 z-20 border-b border-white/10 bg-slate-950/60 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pink-500 via-violet-500 to-cyan-400 p-[1.5px] shadow-lg shadow-pink-500/20">
+          <div class="w-full h-full rounded-2xl bg-slate-950 flex items-center justify-center text-xl">
+            ✨
+          </div>
+        </div>
+        <div>
+          <span class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-pink-300 via-violet-200 to-cyan-200 bg-clip-text text-transparent">
+            Ilhom Akademik Studiya
+          </span>
+          <p class="text-xs text-slate-400">Har bir g‘oyangiz mehr va aniqlik bilan yaraladi</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="cheerBtn"
+        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-pink-500/20 border border-white/10 hover:border-pink-400/40 text-pink-200 transition active:scale-95 flex items-center gap-1.5"
+      >
+        <span>💖</span>
+        <span>Shirin tilak</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <!-- Hero va samimiy xabar -->
+    <section class="text-center max-w-3xl mx-auto mb-8 animate-pop">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/10 border border-pink-400/25 text-pink-200 text-xs sm:text-sm mb-4 shadow-sm">
+        <span>🌸</span>
+        <span id="liveSweetMessage">Siz bugun ajoyib natijalarga erishishga qodirsiz, iste’dod egasi!</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-3">
+        O‘qish va ijodingizni
+        <span class="bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-300 bg-clip-text text-transparent">
+          zavqli va chiroyli
+        </span>
+        qilamiz
+      </h1>
+      <p class="text-slate-300/90 text-sm sm:text-base max-w-2xl mx-auto">
+        Siz faqat qalbingizdagi mavzuni yozing — qolgan tartib, go‘zallik va ilhomni biz mehr bilan tayyorlaymiz.
+      </p>
+    </section>
+
+    <!-- Asosiy ikki ustun -->
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- 9 ta bo'lim -->
+      <section class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 animate-pop">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-pink-300/80 font-semibold">1-qadam</span>
+            <h2 class="text-lg font-bold text-white">Bo‘limni tanlang</h2>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10">
+            9 ta bo‘lim
+          </span>
+        </div>
+
+        <div id="categoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5"></div>
+      </section>
+
+      <!-- Forma -->
+      <section class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-7 animate-pop">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-white/10">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-cyan-300/80 font-semibold">2-qadam</span>
+            <h2 class="text-lg font-bold text-white">Ishingiz tafsilotlari</h2>
+          </div>
+          <div
+            id="activeCategoryPill"
+            class="px-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-pink-500/20 via-violet-500/20 to-cyan-500/20 border border-pink-400/30 text-xs sm:text-sm font-semibold text-pink-100"
+          >
+            📗 Referatlar • .docx
+          </div>
+        </div>
+
+        <form id="studyForm" class="space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="topicInput" class="text-sm font-medium text-slate-200">
+                Mavzu nomi <span class="text-pink-400">*</span>
+              </label>
+              <span id="topicHint" class="text-xs text-pink-300/90">Chiroyli mavzu — yarim muvaffaqiyat ✨</span>
+            </div>
+            <input
+              id="topicInput"
+              type="text"
+              required
+              minlength="3"
+              placeholder="Masalan: Sun'iy intellekt va kelajak dunyosi"
+              class="w-full rounded-2xl bg-slate-950/80 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition"
+            />
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="langSelect" class="block text-sm font-medium text-slate-200 mb-1.5">
+                Til
+              </label>
+              <select
+                id="langSelect"
+                class="w-full rounded-2xl bg-slate-950/80 border border-white/10 px-4 py-3 text-sm text-white focus:outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20 transition"
+              >
+                <option value="uz">🇺🇿 O‘zbek tili</option>
+                <option value="ru">🇷🇺 Rus tili</option>
+                <option value="en">🇬🇧 Ingliz tili</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="sizeSelect" class="block text-sm font-medium text-slate-200 mb-1.5">
+                Hajm / Miqdor
+              </label>
+              <select
+                id="sizeSelect"
+                class="w-full rounded-2xl bg-slate-950/80 border border-white/10 px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition"
+              ></select>
+            </div>
+          </div>
+
+          <div id="designBox" class="hidden">
+            <label for="designSelect" class="block text-sm font-medium text-slate-200 mb-1.5">
+              Taqdimot uslubi
+            </label>
+            <select
+              id="designSelect"
+              class="w-full rounded-2xl bg-slate-950/80 border border-white/10 px-4 py-3 text-sm text-white focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition"
+            >
+              <option value="aurora">🌈 Aurora (Pushti, binafsha va moviy)</option>
+              <option value="royal">👑 Qirollik (To‘q ko‘k va oltin)</option>
+              <option value="pure">🤍 Nafis oq (Yengil va tiniq)</option>
+              <option value="botanical">🍃 Bahoriy yashil (Tabiiy ohang)</option>
+            </select>
+          </div>
+
+          <div id="authorBox">
+            <label for="authorInput" class="block text-sm font-medium text-slate-200 mb-1.5">
+              Muallif / O‘quv yurti
+            </label>
+            <input
+              id="authorInput"
+              type="text"
+              placeholder="Masalan: 29-maktab 9-sinf o‘quvchisi"
+              class="w-full rounded-2xl bg-slate-950/80 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn-shimmer w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-500 via-violet-500 to-cyan-500 hover:brightness-110 active:scale-[0.99] font-bold text-sm sm:text-base text-white shadow-xl shadow-violet-600/25 transition flex items-center justify-center gap-2"
+          >
+            <span>🚀</span>
+            <span>Sehrli natijani ko‘rish</span>
+          </button>
+        </form>
+
+        <!-- Natija kartasi -->
+        <div id="resultPanel" class="hidden mt-6 rounded-2xl border border-pink-400/25 bg-slate-950/85 p-5 animate-pop"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

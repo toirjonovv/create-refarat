@@ -1,0 +1,11 @@
+# Muhit o'zgaruvchilari (API kalitlar)
+.env
+.env.local
+.env.*.local
+
+# Kutubxonalar papkasi
+node_modules/
+
+# Vaqtinchalik va log fayllar
+*.log
+npm-debug.log*
