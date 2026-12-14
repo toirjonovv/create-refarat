@@ -67,6 +67,7 @@ async function generateJsonWithRetry(prompt, retriesPerModel = 2) {
         });
         return cleanJson(response.text);
       } catch (err) {
+        console.error("AI API asl xatosi:", err?.status, err?.message, err?.errorDetails || err);
         lastError = err;
         if (!isRetryableError(err) || attempt === retriesPerModel) {
           break;
